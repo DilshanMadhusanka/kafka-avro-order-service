@@ -1,0 +1,23 @@
+server:
+  port: 8087
+
+topic:
+  name: topic-orders
+
+#spring:
+#  kafka:
+#    bootstrap-servers: "192.168.90.95:9092"
+#    producer:
+#      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+#      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+#      properties:
+#        schema.registry.url: "http://192.168.90.95:8081"
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+      properties:
+        schema.registry.url: http://localhost:8081
+

@@ -1,5 +1,6 @@
 # Kafka Order Processing System
 
+
 A Kafka-based system for producing and consuming order messages using Avro serialization.  
 Supports real-time price aggregation, retry handling for temporary failures, and a Dead Letter Queue (DLQ) for permanently failed messages.
 
@@ -7,9 +8,14 @@ Supports real-time price aggregation, retry handling for temporary failures, and
 
 ## 🚀 Features
 
+### ✔ **Services**
+- **common-library** – Shared models and utilities (e.g., `Order` class)
+- **producer-service** – Publishes order messages to Kafka
+- **consumer-service** – Consumes messages, maintains statistics, handles retry and DLQ
+
 ### ✔ **Order Producer**
 - Publishes order messages to `topic-orders`
-- Uses **Avro serialization** (`order.avsc`)
+- Uses **Avro serialization**
 - Sends validated messages to Kafka
 
 ### ✔ **Order Consumer**
@@ -30,7 +36,7 @@ Supports real-time price aggregation, retry handling for temporary failures, and
 {
   "type": "record",
   "name": "Order",
-  "namespace": "com.kafka.kafka_schema_registry.model",
+  "namespace": "com.kafka.common_libraries.model",
   "fields": [
     { "name": "orderId", "type": "string" },
     { "name": "product", "type": "string" },
@@ -41,6 +47,15 @@ Supports real-time price aggregation, retry handling for temporary failures, and
 
 ## 🧪 Sample Test Data (Postman)
 
+
+### Produce Order:
+
+```json
+POST http://localhost:8181/order
+```
+
+### Normal message 
+
 ```json
 {
   "orderId": "ORD-1001",
@@ -49,14 +64,40 @@ Supports real-time price aggregation, retry handling for temporary failures, and
 }
 ```
 
-## Endpoint example:
+### Failing message (to test retry + DLQ) 
 
 ```json
-POST http://localhost:8181/order
+{
+  "orderId": "01",
+  "product": "FAIL",
+  "price": 160.0
+}
 ```
 
-## 🐳 Docker Setup
+### Get Stats:
 
+```json
+GET http://localhost:8281/stats
+```
+### Sample response after normal messages 
+
+```json
+{
+  "totalPrice": 480.0,
+  "totalOrders": 3,
+  "runningAverage": 160.0
+}
+```
+
+## 🐱 Project Setup
+### 1. Clone the repository
+
+```
+git clone https://github.com/DilshanMadhusanka/kafka-avro-order-service.git
+
+```
+
+### 2. Start Kafka Infrastructure ( 🐳 Docker Setup )
 The system can be run locally using Docker Compose:
 
  - Zookeeper
@@ -64,12 +105,31 @@ The system can be run locally using Docker Compose:
  - Schema Registry
  - Kafka UI (optional for monitoring)
 
-### Start all services:
 
 ```json
 docker-compose up -d
 ```
-### Stop all services:
+
+### 3. Build and run services
+
+```
+# Build all Maven projects
+./mvnw clean install
+
+# Run producer-service
+cd producer-service
+./mvnw spring-boot:run
+
+# Run consumer-service
+cd ../consumer-service
+./mvnw spring-boot:run
+```
+
+
+### 🛑 Stopping the Project
+
+After testing or when you want to shut down the system, stop all Docker services using:
+
 
 ```json
 docker-compose down
@@ -84,7 +144,11 @@ docker-compose down
  - Docker / Docker Compose
  - Java 17
 
+## ⚡ Notes
 
+ - DLQ topic is explicitly created in KafkaConsumerConfig as topic-orders-dlq.
+ - Messages with "product": "FAIL" simulate failures and test DLQ functionality.
+ - Running average and total orders are only calculated for successfully processed messages.
 
 
 

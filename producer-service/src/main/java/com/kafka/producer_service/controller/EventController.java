@@ -1,23 +1,3 @@
-//package com.kafka.producer_service.controller;
-//
-//import com.kafka.common_libraries.model.Order;
-//import com.kafka.producer_service.producer.KafkaAvroProducer;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.web.bind.annotation.*;
-//
-//@RestController
-//public class EventController {
-//
-//    @Autowired
-//    private KafkaAvroProducer producer;
-//
-//    @PostMapping("/order")
-//    public String sendOrder(@RequestBody Order order) {
-//        producer.send(order);
-//        return "Message published!";
-//    }
-//}
-//
 package com.kafka.producer_service.controller;
 
 import com.kafka.common_libraries.model.Order;
@@ -38,7 +18,6 @@ public class EventController {
     public ResponseEntity<String> sendOrder(@RequestBody Order order) {
         producer.send(order).whenComplete((r, ex) -> {
             if (ex != null) {
-                // logging (we don't block)
                 ex.printStackTrace();
             }
         });

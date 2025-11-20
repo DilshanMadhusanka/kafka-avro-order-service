@@ -1,41 +1,4 @@
-//package com.kafka.consumer_service.consumer;
-//
-//import com.kafka.common_libraries.model.Order;
-//import lombok.extern.slf4j.Slf4j;
-//import org.apache.kafka.clients.consumer.ConsumerRecord;
-//import org.springframework.kafka.annotation.KafkaListener;
-//import org.springframework.stereotype.Service;
-//import java.util.concurrent.atomic.AtomicLong;
-//import java.util.concurrent.atomic.AtomicReference;
-//
-//@Service
-//@Slf4j
-//public class KafkaAvroConsumer {
-//
-//    // Use Atomic types for thread-safe state management in a multi-threaded consumer environment
-//    private final AtomicReference<Float> totalPrice = new AtomicReference<>(0.0f);
-//    private final AtomicLong orderCount = new AtomicLong(0);
-//
-//    @KafkaListener(topics = "${topic.name}", groupId = "${spring.kafka.consumer.group-id}")
-//    public void consume(ConsumerRecord<String, Order> record) {
-//        String key = record.key();
-//        Order order = record.value();
-//
-//        // 1. Update state
-//        float newPrice = order.getPrice();
-//        totalPrice.updateAndGet(currentTotal -> currentTotal + newPrice);
-//        long newCount = orderCount.incrementAndGet();
-//
-//        // 2. Calculate Running Average
-//        float runningAverage = totalPrice.get() / newCount;
-//
-//        log.info("Received Order: key={}, product={}, price={}", key, order.getProduct(), newPrice);
-//        log.info("--- Aggregation Update --- Total Orders: {}, Total Price: {}, Running Average Price: {}",
-//                newCount, totalPrice.get(), runningAverage);
-//
-//
-//    }
-//}
+
 package com.kafka.consumer_service.consumer;
 
 import com.kafka.common_libraries.model.Order;
@@ -61,6 +24,10 @@ public class KafkaAvroConsumer {
         if (order == null) {
             log.warn("Received null order, skipping");
             return;
+        }
+
+        if ("FAIL".equalsIgnoreCase(order.getProduct().toString())) {
+            throw new RuntimeException("Simulated failure for retry and DLQ");
         }
 
         // Update totals atomically
